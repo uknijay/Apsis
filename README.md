@@ -32,7 +32,7 @@ Account readings and private archive names are hidden in these screenshots.
 
 ## Run the control panel
 
-Start with Git, [uv](https://docs.astral.sh/uv/), Node.js 22 with npm and PostgreSQL 16 server tools. Use a regular user account and a local checkout on macOS or Linux. macOS is the tested host. Linux verification is pending.
+Start with Git, [uv](https://docs.astral.sh/uv/), Node.js 22 with npm and PostgreSQL 16 server tools. Use a regular user account and a local checkout on macOS or Linux. Clean setup passed on macOS and [Ubuntu 24.04 CI](https://github.com/uknijay/Apsis/actions/runs/51896422964). The live CPU trial used a macOS host.
 
 ```sh
 git clone https://github.com/uknijay/Apsis.git

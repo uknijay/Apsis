@@ -44,10 +44,16 @@ A clean native PostgreSQL catalog recovered ten independently verified legacy Dr
 
 The first launch after catalog loss encountered an old assignment record. Migration now advances the sequence past legacy identifiers. Tests cover this case. The browser smoke test also created and deleted a temporary profile with no paid allocation and checked layout at 390 and 1280 pixels.
 
-A second checkout with a fresh state directory passed `./setup --colab`, session checks and the Chrome smoke test on the same Mac. It used no copied account credentials. The original services were restored and the host dependencies aligned to the installation pins. The final suite passed 54 tests with one platform-specific skip. The CLI balance check, authenticated library test and session checks passed after dependency alignment. The paid round trip above preceded the final dependency alignment. Hosted Linux CI and installation on a separate physical machine remain unverified.
+A second checkout with a fresh state directory passed `./setup --colab`, session checks and the Chrome smoke test on the same Mac. It used no copied account credentials. The original services were restored and the host dependencies aligned to the installation pins. The final suite passed 54 tests with one platform-specific skip. The CLI balance check, authenticated library test and session checks passed after dependency alignment. The paid round trip above preceded the final dependency alignment. Installation on a second physical machine remains unverified.
 
 ## Repeatable clean checkout check
 
 Run `BROWSER_CHANNEL=chrome ./infra/verify-release` from a committed checkout with Chrome installed. For Playwright Chromium, omit the channel and install Chromium first. The script clones the current commit into a private temporary directory. It installs the optional CLI but never signs in or requests a runtime. It checks the API contract, tests session and library behavior, restarts the test installation and removes its state. It requires an unused loopback port, defaulting to 18443. Override it with `APSIS_TEST_PORT`.
 
 The test uses a fresh browser profile, a separate Unix database socket and installation-specific macOS service names. Test mode disables the companion, external sign-in and Drive. Do not use your regular browser profile with multiple localhost installations because cookies are shared across ports.
+
+## Public source preview
+
+The [Ubuntu 24.04 workflow](https://github.com/uknijay/Apsis/actions/runs/51896422964) passed on commit `4a180b9`. It checked installation, PostgreSQL, session security, the MCP server, API schema, responsive browser controls and shutdown without cloud credentials. A separate clean macOS run passed setup with the optional CLI, browser checks and restart. The browser test covers copying both setup options, the manual clipboard fallback and changing the terminal permission.
+
+A prior disposable CPU trial opened two independent desktop shells, checked the non-root identity, interrupted a running command and revoked both terminals. The trial ended with zero active assignments. CI does not validate provider permissions, GPU sessions or Drive recovery.
