@@ -1,0 +1,2 @@
+# Persistent workstations
+A single owner returns to a private Linux development desktop from a browser. The computer can disappear between sessions. Make the last durable save, the current runtime and the next safe action immediately clear. The daily task is to start, work, save and stop. Support keyboard use and narrow screens. No promotional surface, speculative billing or synthetic measurements.

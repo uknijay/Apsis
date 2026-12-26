@@ -1,0 +1,45 @@
+#!/bin/sh
+# Reproducible local installation. Existing secrets are never regenerated.
+set -eu
+umask 077
+cd "$(dirname "$0")"
+case "${1:-}" in
+    ""|--colab) ;;
+    *) echo "Usage: ./setup [--colab]" >&2; exit 2 ;;
+esac
+for tool in uv npm; do
+    command -v "$tool" >/dev/null || { echo "Install $tool before setup." >&2; exit 1; }
+done
+home=${APSIS_HOME:-"$HOME/.local/share/apsis"}
+case "$home" in /*) ;; *) echo 'APSIS_HOME must be absolute.' >&2; exit 1;; esac
+case "$home" in
+    /|"$HOME"|"$PWD"|"$PWD"/*) echo "Choose a dedicated APSIS_HOME outside the checkout." >&2; exit 1 ;;
+esac
+if [ -L "$home" ] || { [ -d "$home" ] && [ ! -d "$home/host-env" ] && [ -n "$(ls -A "$home")" ]; }; then
+    echo 'Use an empty directory or an existing Apsis installation for APSIS_HOME.' >&2
+    exit 1
+fi
+mkdir -p "$home"
+chmod 700 "$home"
+secrets="$home/private/.secrets"
+env="$home/host-env"
+if [ ! -x "$env/bin/python" ]; then
+    uv venv --python 3.12 "$env"
+fi
+uv pip install --python "$env/bin/python" --require-hashes -r requirements.txt
+if [ "${1:-}" = --colab ]; then
+    uv pip install --no-sources --python "$env/bin/python" -r requirements-cli.txt
+fi
+uv pip check --python "$env/bin/python"
+if [ ! -e "$secrets" ] && [ ! -e "$home/pg" ]; then
+    mkdir -p "$secrets"
+    "$env/bin/python" -c 'import secrets,sys; open(sys.argv[1], "x").write(secrets.token_hex(24)+"\n")' "$secrets/owner"
+    echo "Owner password stored in $secrets/owner"
+fi
+test -s "$secrets/owner" || { echo "Restore your owner password at $secrets/owner." >&2; exit 1; }
+(cd apps/web && npm ci && npm run build)
+./infra/native start
+echo "Local certificate: $home/private/localhost.crt"
+if [ "$(uname -s)" = Darwin ]; then
+    echo "Optional Finder launcher: ./infra/install-launcher-mac"
+fi

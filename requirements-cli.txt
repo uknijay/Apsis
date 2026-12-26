@@ -1,0 +1,2 @@
+google-colab-cli @ git+https://github.com/googlecolab/google-colab-cli.git@8ba63ff1702dc15a7ac47bf68d187ca826f1d9b7
+jupyter-kernel-client==0.9.0

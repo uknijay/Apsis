@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+umask 077
+cd "$(dirname "$0")/.."
+home=${APSIS_HOME:-"$HOME/.local/share/apsis"}
+py="$home/mcp-env/bin/python"
+if [ "${1:-}" = "--codex" ]; then
+    command -v codex >/dev/null || { echo 'Install the Codex CLI or use the manual setup guide.' >&2; exit 1; }
+    if codex mcp get apsis >/dev/null 2>&1; then
+        echo 'Apsis is already registered. Check the path with codex mcp get apsis before changing it.'
+        exit 0
+    fi
+    ./infra/apsis-mcp --install
+    codex mcp add apsis --env "APSIS_HOME=$home" -- "$PWD/infra/apsis-mcp"
+    echo 'Restart Codex. In Apsis, enable local MCP terminals for the computer you choose.'
+    exit 0
+fi
+if [ "${1:-}" = "--install" ]; then
+    if [ ! -x "$py" ]; then uv venv --python 3.12 "$home/mcp-env"; fi
+    uv pip install --python "$py" --require-hashes -r requirements-mcp.txt
+    exec uv pip check --python "$py"
+fi
+test -x "$py" || { echo 'Run ./infra/apsis-mcp --install first.' >&2; exit 1; }
+exec "$py" -E -s -m services.terminal.server

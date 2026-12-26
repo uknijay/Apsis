@@ -1,0 +1,30 @@
+#!/bin/sh
+# Exercise a clean committed tree. Never use installation credentials or paid hardware.
+set -eu
+umask 077
+cd "$(dirname "$0")/.."
+scratch=$(mktemp -d /tmp/apsis-verify.XXXXXXXX)
+export APSIS_HOME="$scratch/state" APSIS_TEST_PORT="${APSIS_TEST_PORT:-18443}"
+unset APSIS_SECRETS_DIR APSIS_COLAB_BROKER_URL APSIS_COLAB_BROKER_TOKEN_FILE DATABASE_URL
+git clone --quiet --local . "$scratch/source"
+cd "$scratch/source"
+cleanup() {
+    if [ -x "$APSIS_HOME/host-env/bin/python" ] && [ -d "$APSIS_HOME/run" ]; then
+        ./infra/native stop || { echo "Check service cleanup in $scratch" >&2; exit 1; }
+    fi
+    cd /
+    rm -rf "$scratch"
+}
+trap cleanup EXIT
+./setup --colab
+py="$APSIS_HOME/host-env/bin/python"
+export TEST_DATABASE_URL="dbname=postgres user=apsis host=$APSIS_HOME/pg port=55439"
+"$py" -m unittest discover -s tests/unit
+"$py" -m packages.contracts.export
+git diff --exit-code -- packages/contracts/openapi.json
+"$py" tests/security/session.py
+npm ci --prefix tests/e2e
+node tests/e2e/roundtrip.cjs
+./infra/native stop
+./infra/native start
+"$py" tests/security/session.py

@@ -1,0 +1,50 @@
+#!/bin/zsh -f
+# Build a checkout-aware Finder launcher with macOS system utilities.
+set -eu
+umask 077
+shortcut="$HOME/Desktop/Apsis.app"
+destination="${1:-$HOME/Applications/Apsis.app}"
+destination="${destination:a}"
+if (( $# == 0 )); then
+    mkdir -p "$HOME/Applications"
+    if [[ -e "$shortcut" || -L "$shortcut" ]]; then
+        print -u2 "Apsis.app already exists on your Desktop. Move it first or choose a custom launcher path."
+        exit 1
+    fi
+fi
+cd "${0:A:h}/.."
+if [[ "$destination" != *.app || -e "$destination" || -L "$destination" ]]; then
+    print -u2 "Choose an unused .app path. Existing launchers are never overwritten."
+    exit 1
+fi
+build="$(mktemp -d)"
+trap 'find "$build" -depth -delete' EXIT
+app="$build/Apsis.app"
+osacompile -o "$app" infra/launcher.applescript
+# Prefer the project icon over the default AppleScript applet asset catalog.
+plist="$app/Contents/Info.plist"
+plutil -remove CFBundleIconName "$plist" 2>/dev/null || true
+plutil -replace CFBundleIdentifier -string local.apsis.launcher "$plist"
+cp infra/start-local-mac "$app/Contents/Resources/"
+print -r -- "$PWD" > "$app/Contents/Resources/checkout"
+print -r -- "${APSIS_HOME:-$HOME/.local/share/apsis}" > "$app/Contents/Resources/state-directory"
+print -rn -- "${APSIS_PG_BIN:-}" > "$app/Contents/Resources/pg-bin"
+icons="$build/Apsis.iconset"
+mkdir "$icons"
+for size in 16 32 128 256 512; do
+    for scale in 1 2; do
+        dim=$((size * scale))
+        suffix=""
+        if (( scale == 2 )); then suffix="@2x"; fi
+        sips -s format png -z "$dim" "$dim" apps/web/public/brand/icon.svg \
+            --out "$icons/icon_${size}x${size}${suffix}.png" >/dev/null
+    done
+done
+iconutil -c icns "$icons" -o "$app/Contents/Resources/applet.icns"
+codesign --force --sign - "$app"
+codesign --verify --strict "$app"
+mv "$app" "$destination"
+if (( $# == 0 )); then
+    ln -s "$destination" "$shortcut"
+fi
+print "Installed $destination"

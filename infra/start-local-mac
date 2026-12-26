@@ -1,0 +1,15 @@
+#!/bin/zsh -f
+# Runs from the checkout or a signed desktop launcher referencing that checkout.
+set -eu
+umask 077
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+resources="${0:A:h}"
+if [[ -f "$resources/checkout" ]]; then
+    root="$(<"$resources/checkout")"
+    export APSIS_HOME="$(<"$resources/state-directory")"
+    if [[ -s "$resources/pg-bin" ]]; then export APSIS_PG_BIN="$(<"$resources/pg-bin")"; fi
+else
+    root="${resources:h}"
+fi
+[[ -x "$root/infra/native" ]] || { print -u2 "The Apsis checkout moved. Reinstall the launcher from its new location."; exit 1; }
+exec "$root/infra/native" start

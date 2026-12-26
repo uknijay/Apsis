@@ -1,0 +1,33 @@
+Apsis third-party notices
+
+The repository contains source and installation instructions. Setup fetches
+dependencies separately. Each dependency retains its own license. The version
+and license inventory, including build and test tools, is in docs/dependencies.md.
+
+Browser client
+  noVNC 1.7.0, copyright (C) 2022 The noVNC authors.
+  Core library under MPL-2.0, with BSD-style code and MIT-licensed pako.
+  Source and license files: https://github.com/novnc/noVNC/tree/v1.7.0
+  Installed notices: apps/web/node_modules/@novnc/novnc/LICENSE.txt and docs/.
+
+  Inter, copyright 2016 The Inter Project Authors, SIL OFL-1.1.
+  https://github.com/rsms/inter
+  Space Grotesk, copyright 2020 The Space Grotesk Project Authors, SIL OFL-1.1.
+  https://github.com/floriankarsten/space-grotesk
+  Installed notices: apps/web/node_modules/@fontsource-variable/{inter,space-grotesk}/LICENSE.
+
+  Lucide, copyright (c) 2026 Lucide Icons and Contributors, ISC.
+  Feather-derived icons, copyright (c) 2013-present Cole Bemis, MIT.
+  https://github.com/lucide-icons/lucide
+  Installed notices: apps/web/node_modules/lucide-react/LICENSE.
+
+  React, React DOM and Scheduler, MIT.
+  https://github.com/facebook/react
+  Installed notices: apps/web/node_modules/{react,react-dom,scheduler}/LICENSE.
+
+Distribution scope
+  This inventory covers the source preview. Before distributing compiled web
+  bundles, Python environments or desktop images, review the actual artifacts,
+  include applicable license texts and notices, and provide required source
+  for covered components, including any modifications. The inventory alone
+  is not a substitute for the licenses of the distributed files.

@@ -1,0 +1,7 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.34,<1
+psycopg[binary]>=3.2,<4
+cryptography>=50,<52
+google-auth[requests]>=2.38,<3
+tornado>=6.5,<7
+-r requirements-drive.in
